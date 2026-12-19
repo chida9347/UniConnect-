@@ -2,6 +2,7 @@ package com.uniconnect.config;
 
 import com.uniconnect.security.CustomUserDetailsService;
 import com.uniconnect.security.JwtAuthenticationFilter;
+import com.uniconnect.security.TrafficGuardFilter;
 import com.uniconnect.security.RestAccessDeniedHandler;
 import com.uniconnect.security.RestAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,7 +54,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+            @Value("${app.traffic.max-requests:100}") int maxRequests,
+            @Value("${app.traffic.max-auth:8}") int maxAuth,
+            @Value("${app.traffic.max-uploads:4}") int maxUploads,
+            @Value("${app.traffic.auth-per-minute:60}") int authPerMinute,
+            @Value("${app.traffic.uploads-per-minute:30}") int uploadsPerMinute) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -68,15 +74,16 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new TrafficGuardFilter(maxRequests, maxAuth, maxUploads,
+                        authPerMinute, uploadsPerMinute), JwtAuthenticationFilter.class);
 
         return http.build();
     }
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService);
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }

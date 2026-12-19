@@ -5,11 +5,11 @@ A full-stack university collaboration platform for the Kalasalingam student comm
 The application is built as a real client/server system:
 
 - **Frontend:** React 18 + Vite + React Router + Axios + Lucide React, with a custom responsive design system.
-- **Backend:** Spring Boot 3.4.5, Java 21, Spring Security, JWT, Spring Data JPA, Bean Validation, Flyway.
+- **Backend:** Spring Boot 4.1.3, Java 21, Spring Security, JWT, Spring Data JPA, Bean Validation, Flyway.
 - **Database:** MySQL 8 in production; H2 file database for local development and H2 in-memory for tests.
 - **Storage:** local disk by default, optional S3-compatible object storage for uploaded notes and post images.
 
-> Student registration is restricted to `@klu.ac.in` email addresses. All authorization is enforced by the backend, not just hidden in the UI.
+> Student registration is restricted to `@klu.ac.in` email addresses. Production requires administrator approval before students can sign in. Existing students require review after the approval migration. See [Operations](OPERATIONS.md) for deployment and load testing. All authorization is enforced by the backend, not just hidden in the UI.
 
 ---
 
@@ -231,10 +231,11 @@ Output is written to `uniconnect/frontend/dist/`.
 | `DB_NAME` | Production | `uniconnect` | Database name. |
 | `DB_USERNAME` | Production | — | Database user. |
 | `DB_PASSWORD` | Production | — | Database password. |
-| `DB_USE_SSL` | No | `false` | Append SSL mode to JDBC URL. |
+| `DB_SSL_MODE` | No | `VERIFY_IDENTITY` | MySQL TLS mode. Configure a trusted CA for remote databases. |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | No | `false` | Enable only for a trusted local network without TLS. |
 | `DB_POOL_SIZE` | No | `10` | Hikari maximum pool size. |
 | `JWT_SECRET` | **Yes** | — | HMAC signing secret. Must be at least 32 characters. |
-| `JWT_EXPIRATION_MS` | No | `86400000` | Token lifetime (24 hours). |
+| `JWT_EXPIRATION_MS` | No | `3600000` | Token lifetime (1 hour). |
 | `CORS_ALLOWED_ORIGINS` | Production | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed frontend origins. |
 | `STORAGE_TYPE` | No | `local` | `local` or `s3`. |
 | `UPLOAD_DIR` | No | `./uploads` | Local storage directory. |
@@ -482,7 +483,7 @@ The public instance runs entirely on free plans:
 | Backend | Render (free, Docker) | https://uniconnect-platform-api.onrender.com — root `backend`, health check `/actuator/health` |
 | Database | TiDB Cloud Starter (free) | MySQL 8.0-compatible, TLS on port `4000`, schema created by Flyway on first boot |
 
-Verified against the live stack: Flyway migrations V1 and V2, admin bootstrap and login, dashboard,
+Historical verification of the earlier deployment: Flyway migrations V1 and V2, admin bootstrap and login, dashboard,
 admin user directory, CORS preflight with the Vercel origin, and the full API smoke test
 (`83 passed, 0 failed`).
 
@@ -514,7 +515,7 @@ docker compose up --build
 Services:
 
 - MySQL 8.4 on an internal volume.
-- Backend at `http://localhost:8080` (Flyway migrates on startup).
+- Backend on the internal Docker network (Flyway migrates on startup).
 - Frontend (Nginx) at `http://localhost:3000`, proxying `/api` to the backend.
 - Uploads persisted in the `uniconnect_uploads` volume.
 

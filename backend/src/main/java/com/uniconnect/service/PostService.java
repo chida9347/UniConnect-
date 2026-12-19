@@ -12,6 +12,8 @@ import com.uniconnect.exception.NotFoundException;
 import com.uniconnect.repository.PostImageRepository;
 import com.uniconnect.repository.PostRepository;
 import com.uniconnect.storage.StorageService;
+import com.uniconnect.storage.UploadSignatures;
+import com.uniconnect.storage.StorageTransactions;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -179,7 +181,7 @@ public class PostService {
         currentUserService.requireOwnerOrAdmin(post.getAuthor());
         List<String> keys = post.getImages().stream().map(PostImage::getStorageKey).toList();
         postRepository.delete(post);
-        keys.forEach(storageService::delete);
+        keys.forEach(key -> StorageTransactions.deleteAfterCommit(storageService, key));
     }
 
     private void removeImageFromPost(Post post, Long imageId) {
@@ -189,7 +191,7 @@ public class PostService {
             throw new BadRequestException("This image does not belong to the post");
         }
         post.getImages().removeIf(candidate -> candidate.getId().equals(imageId));
-        storageService.delete(image.getStorageKey());
+        StorageTransactions.deleteAfterCommit(storageService, image.getStorageKey());
     }
 
     private List<MultipartFile> validImages(List<MultipartFile> images) {
@@ -210,6 +212,7 @@ public class PostService {
             if (extension == null || !ALLOWED_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT))) {
                 throw new BadRequestException("Unsupported image type. Upload a PNG, JPG, GIF or WebP file");
             }
+            UploadSignatures.requireMatch(file, extension);
         }
         return files;
     }
@@ -220,6 +223,7 @@ public class PostService {
         String storageKey = "posts/" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"))
                 + "/" + UUID.randomUUID() + "." + extension;
         storageService.store(file, storageKey);
+        StorageTransactions.deleteOnRollback(storageService, storageKey);
 
         PostImage image = new PostImage();
         image.setStorageKey(storageKey);

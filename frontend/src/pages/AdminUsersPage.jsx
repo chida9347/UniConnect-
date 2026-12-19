@@ -22,6 +22,22 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [approvalBusy, setApprovalBusy] = useState(false);
+  const [approvalError, setApprovalError] = useState('');
+  const changeApproval = async (account) => {
+    const action = account.approved ? 'Suspend access for' : 'Approve access for';
+    if (!window.confirm(`${action} ${account.fullName}? Verify university identity before approving.`)) return;
+    setApprovalBusy(true);
+    setApprovalError('');
+    try {
+      await adminService.setApproval(account.id, !account.approved);
+      setRefreshKey((key) => key + 1);
+    } catch (error) {
+      setApprovalError(getErrorMessage(error, 'Unable to update approval.'));
+    } finally {
+      setApprovalBusy(false);
+    }
+  };
 
   useEffect(() => {
     setPage(0);
@@ -60,7 +76,7 @@ export default function AdminUsersPage() {
       <PageHeader
         eyebrow="Administration"
         title="Registered Users"
-        description="Browse every verified UniConnect account, including students and administrators."
+        description="Review accounts and approve students after checking their university identity."
       />
 
       <div className="admin-summary">
@@ -71,6 +87,7 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
+      {approvalError && <p role="alert">{approvalError}</p>}
       <div className="toolbar">
         <div className="search-input">
           <Search size={17} aria-hidden="true" />
@@ -135,6 +152,7 @@ export default function AdminUsersPage() {
                   <th scope="col">Year</th>
                   <th scope="col">Role</th>
                   <th scope="col">Joined</th>
+                  <th scope="col">Access</th>
                 </tr>
               </thead>
               <tbody>
@@ -156,6 +174,14 @@ export default function AdminUsersPage() {
                       </Badge>
                     </td>
                     <td data-label="Joined">{formatDate(account.createdAt)}</td>
+                    <td data-label="Access">
+                      {account.role === 'STUDENT' ? (
+                        <button type="button" className="btn btn-secondary btn-sm" disabled={approvalBusy}
+                          onClick={() => changeApproval(account)}>
+                          {account.approved ? 'Suspend' : 'Approve'}
+                        </button>
+                      ) : 'Administrator'}
+                    </td>
                   </tr>
                 ))}
               </tbody>

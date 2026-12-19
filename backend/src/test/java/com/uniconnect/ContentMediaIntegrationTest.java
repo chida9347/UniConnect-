@@ -21,7 +21,7 @@ class ContentMediaIntegrationTest extends BaseIntegrationTest {
     void postsSupportImagesWithOwnershipChecks() throws Exception {
         String ownerToken = registerStudent("images.owner@klu.ac.in", "KLU-3001");
         String readerToken = registerStudent("images.reader@klu.ac.in", "KLU-3002");
-        byte[] png = new byte[]{(byte) 0x89, 'P', 'N', 'G', 1, 2, 3};
+        byte[] png = java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII=");
 
         MvcResult created = mockMvc.perform(multipart("/api/posts")
                         .file(new MockMultipartFile("images", "campus.png", "image/png", png))
@@ -64,6 +64,17 @@ class ContentMediaIntegrationTest extends BaseIntegrationTest {
                         .header("Authorization", bearer(readerToken)))
                 .andExpect(status().isForbidden());
 
+        // A failed edit must preserve the existing image and its database record.
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/posts/" + postId)
+                        .file(new MockMultipartFile("images", "fake.png", "image/png", "not an image".getBytes()))
+                        .param("removedImageIds", String.valueOf(imageId))
+                        .param("title", "Invalid edit")
+                        .param("content", "This edit contains an invalid uploaded image.")
+                        .header("Authorization", bearer(ownerToken)))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/posts/images/" + imageId).header("Authorization", bearer(ownerToken)))
+                .andExpect(status().isOk()).andExpect(content().bytes(png));
+
         mockMvc.perform(delete("/api/posts/" + postId + "/images/" + imageId)
                         .header("Authorization", bearer(readerToken)))
                 .andExpect(status().isForbidden());
@@ -103,7 +114,7 @@ class ContentMediaIntegrationTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$[0].name").value("DBMS"));
 
         MvcResult note = mockMvc.perform(multipart("/api/notes")
-                        .file(new MockMultipartFile("file", "dbms-unit-1.pdf", "application/pdf", "%PDF test".getBytes()))
+                        .file(new MockMultipartFile("file", "dbms-unit-1.pdf", "application/pdf", "%PDF-1.4 test".getBytes()))
                         .param("title", "DBMS Unit 1 notes")
                         .param("folderId", String.valueOf(folderId))
                         .header("Authorization", bearer(ownerToken)))

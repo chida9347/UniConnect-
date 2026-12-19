@@ -21,8 +21,19 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error?.response?.status;
+    const config = error?.config;
+    // Retry only safe reads. Never replay a mutation after an ambiguous failure.
+    if (status === 503 && config?.method?.toLowerCase() === 'get' && !config.signal?.aborted) {
+      const attempts = config._busyRetries || 0;
+      const retryAfter = Number(error.response?.headers?.['retry-after'] || 1);
+      if (attempts < 2 && Number.isFinite(retryAfter) && retryAfter >= 0 && retryAfter <= 5) {
+        config._busyRetries = attempts + 1;
+        await new Promise((resolve) => window.setTimeout(resolve, retryAfter * 1000 + Math.random() * 500));
+        if (!config.signal?.aborted) return api(config);
+      }
+    }
     const url = error?.config?.url || '';
     const hadToken = Boolean(error?.config?.headers?.Authorization);
     if (status === 401 && hadToken && !url.includes('/auth/login')) {

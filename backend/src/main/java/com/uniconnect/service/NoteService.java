@@ -11,6 +11,8 @@ import com.uniconnect.exception.NotFoundException;
 import com.uniconnect.repository.NoteFolderRepository;
 import com.uniconnect.repository.NoteRepository;
 import com.uniconnect.storage.StorageService;
+import com.uniconnect.storage.UploadSignatures;
+import com.uniconnect.storage.StorageTransactions;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -89,6 +91,7 @@ public class NoteService {
 
         User uploader = currentUserService.requireCurrentUser();
         storageService.store(file, storageKey);
+        StorageTransactions.deleteOnRollback(storageService, storageKey);
 
         try {
             Note note = new Note();
@@ -118,7 +121,7 @@ public class NoteService {
     public void delete(Long id) {
         Note note = findNote(id);
         currentUserService.requireOwnerOrAdmin(note.getUploader());
-        storageService.delete(note.getStorageKey());
+        StorageTransactions.deleteAfterCommit(storageService, note.getStorageKey());
         noteRepository.delete(note);
     }
 
@@ -147,6 +150,7 @@ public class NoteService {
         if (extension == null || !ALLOWED_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT))) {
             throw new BadRequestException("Unsupported file type. Upload PDF, Word, PowerPoint, Excel, text or image files");
         }
+        UploadSignatures.requireMatch(file, extension);
     }
 
     private String sanitizeFilename(String filename) {

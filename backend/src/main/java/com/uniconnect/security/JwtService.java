@@ -43,9 +43,11 @@ public class JwtService {
         return parseClaims(token).getSubject();
     }
 
-    public boolean isValid(String token, String email) {
+    public boolean isValid(String token, String email, Long userId) {
         Claims claims = parseClaims(token);
-        return email.equalsIgnoreCase(claims.getSubject()) && claims.getExpiration().after(new Date());
+        Object uid = claims.get("uid");
+        return email.equalsIgnoreCase(claims.getSubject()) && uid instanceof Number number
+                && number.longValue() == userId && claims.getExpiration().after(new Date());
     }
 
     public long getExpirationMs() {

@@ -29,13 +29,6 @@ const QUICK_ACTIONS = [
   { to: '/opportunities', icon: BriefcaseBusiness, title: 'Explore opportunities', description: 'Internships, events and more' },
 ];
 
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
 function activityLink(activity) {
   if (activity.type === 'POST') return `/posts/${activity.id}`;
   if (activity.type === 'QUESTION') return `/questions/${activity.id}`;
@@ -91,9 +84,9 @@ export default function DashboardPage() {
   return (
     <div className="dashboard-page">
       <PageHeader
-        eyebrow={greeting()}
-        title={`Welcome back, ${profile?.fullName?.split(' ')[0] || 'student'}.`}
-        description="Here’s a quick view of your activity and what’s available across campus."
+        eyebrow="Student workspace"
+        title="Dashboard"
+        description="Your contributions and shortcuts to campus resources."
         actions={
           isAdmin ? (
             <Link to="/admin/users" className="btn btn-secondary btn-md">
@@ -162,7 +155,7 @@ export default function DashboardPage() {
             <div className="section-card-header">
               <div>
                 <h2>Quick access</h2>
-                <p>Jump straight into a module.</p>
+                <p>Go directly to a campus resource.</p>
               </div>
             </div>
             <div className="quick-grid">

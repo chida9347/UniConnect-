@@ -12,6 +12,7 @@ public record UserResponse(
         String department,
         String academicYear,
         Role role,
+        boolean approved,
         Instant createdAt
 ) {
 }

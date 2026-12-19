@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -40,6 +41,11 @@ public class GlobalExceptionHandler {
             fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
         }
         return build(HttpStatus.BAD_REQUEST, "Please correct the highlighted fields.", request, fieldErrors);
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabled(DisabledException exception, HttpServletRequest request) {
+        return build(HttpStatus.FORBIDDEN, "This account is awaiting approval or has been suspended.", request, null);
     }
 
     @ExceptionHandler(BadCredentialsException.class)
@@ -74,7 +80,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException exception,
                                                          HttpServletRequest request) {
-        log.warn("Database constraint violation at {}: {}", request.getRequestURI(), exception.getMostSpecificCause().getMessage());
+        log.warn("Database constraint violation at {}", request.getRequestURI());
         return build(HttpStatus.CONFLICT, "This action conflicts with existing data.", request, null);
     }
 

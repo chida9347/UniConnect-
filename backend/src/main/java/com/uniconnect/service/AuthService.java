@@ -16,6 +16,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
@@ -24,6 +25,7 @@ import java.util.Locale;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final boolean approvalRequired;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -34,9 +36,11 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
             JwtService jwtService,
-            CurrentUserService currentUserService
+            CurrentUserService currentUserService,
+            @Value("${app.approval-required:true}") boolean approvalRequired
     ) {
         this.userRepository = userRepository;
+        this.approvalRequired = approvalRequired;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
@@ -67,8 +71,12 @@ public class AuthService {
         user.setDepartment(request.department().trim());
         user.setAcademicYear(request.academicYear().trim());
         user.setRole(Role.STUDENT);
+        user.setApproved(!approvalRequired);
 
         User saved = userRepository.save(user);
+        if (approvalRequired) {
+            return new AuthResponse(null, null, 0, Mappers.toUser(saved));
+        }
         UserPrincipal principal = UserPrincipal.from(saved);
         return new AuthResponse(jwtService.generateToken(principal), "Bearer",
                 jwtService.getExpirationMs() / 1000, Mappers.toUser(saved));

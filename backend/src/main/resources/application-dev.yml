@@ -11,6 +11,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/dev-init.sql
   flyway:
     enabled: false
   h2:
@@ -19,6 +23,7 @@ spring:
       path: /h2-console
 
 app:
+  approval-required: false
   storage:
     type: local
     local-path: ./uploads

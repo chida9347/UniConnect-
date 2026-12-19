@@ -11,6 +11,7 @@ spring:
     enabled: false
 
 app:
+  approval-required: false
   jwt:
     secret: test-only-secret-key-with-more-than-32-characters
     expiration-ms: 3600000

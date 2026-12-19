@@ -19,6 +19,10 @@ export const dashboardService = {
 };
 
 export const adminService = {
+  async setApproval(id, approved) {
+    const { data } = await api.put(`/admin/users/${id}/approval`, { approved });
+    return data;
+  },
   async users({ search = '', role = '', page = 0, size = 50 } = {}) {
     const { data } = await api.get('/admin/users', {
       params: { search, role: role || undefined, page, size },

@@ -8,15 +8,11 @@ import {
   CheckCircle2,
   CircleHelp,
   ContactRound,
-  FileText,
   GraduationCap,
-  LayoutDashboard,
   Menu,
   MessagesSquare,
   Search,
   ShieldCheck,
-  Sparkles,
-  UsersRound,
   X,
 } from 'lucide-react';
 import Logo from '../components/Logo';
@@ -133,19 +129,17 @@ export default function LandingPage() {
 
       <main>
         <section className="hero" id="home">
-          <div className="hero-glow" aria-hidden="true" />
-          <div className="hero-copy">
+              <div className="hero-copy">
             <span className="landing-pill">
-              <Sparkles size={14} /> Built for Kalasalingam students
+              Kalasalingam student community
             </span>
             <h1>
-              Your University.
+              Campus notes, questions
               <br />
-              <span>One Connected Platform.</span>
+              <span>and opportunities.</span>
             </h1>
             <p>
-              Bring academic resources, student discussions, faculty information and
-              opportunities together in one focused, verified campus community.
+              Share study notes, ask classmates for help and find faculty and opportunities in one place.
             </p>
             <div className="hero-actions">
               <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary btn-lg">
@@ -161,90 +155,48 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="hero-preview" aria-label="UniConnect dashboard preview">
-            <div className="preview-window">
-              <div className="preview-browser-bar">
-                <span /><span /><span />
-                <div className="preview-url">app.uniconnect.edu/dashboard</div>
+          <div className="hero-preview" aria-label="Example of campus activity">
+            <div className="campus-board">
+              <div className="board-top">
+                <span className="board-mark"><GraduationCap size={20} /></span>
+                <span>UniConnect</span>
+                <small>Preview</small>
               </div>
-              <div className="preview-app">
-                <aside className="preview-sidebar">
-                  <div className="preview-brand">
-                    <span className="preview-logo"><GraduationCap size={14} /></span>
-                    UniConnect
+              <div className="board-body">
+                <p className="board-context">Student workspace</p>
+                <h2>Recent activity</h2>
+                <div className="board-entries">
+                  <div className="board-entry">
+                    <span className="board-icon"><BookOpen size={18} /></span>
+                    <div><strong>Data Structures — Unit 3</strong><small>Study note · CSE</small></div>
                   </div>
-                  <div className="preview-nav-item active"><LayoutDashboard size={12} /> Dashboard</div>
-                  <div className="preview-nav-item"><MessagesSquare size={12} /> Student Posts</div>
-                  <div className="preview-nav-item"><BookOpen size={12} /> Study Notes</div>
-                  <div className="preview-nav-item"><CircleHelp size={12} /> Questions</div>
-                  <div className="preview-nav-item"><ContactRound size={12} /> Faculty</div>
-                  <div className="preview-nav-item"><BriefcaseBusiness size={12} /> Opportunities</div>
-                </aside>
-                <div className="preview-content">
-                  <div className="preview-topline">
-                    <div>
-                      <p className="preview-eyebrow">Wednesday, 4 November</p>
-                      <h3>Welcome back, Ananya</h3>
-                    </div>
-                    <div className="preview-avatar">AS</div>
+                  <div className="board-entry">
+                    <span className="board-icon"><CircleHelp size={18} /></span>
+                    <div><strong>How should I approach DBMS?</strong><small>Question · CSE</small></div>
                   </div>
-                  <div className="preview-stats">
-                    <div><span className="preview-stat-icon blue"><MessagesSquare size={12} /></span><strong>12</strong><small>Posts</small></div>
-                    <div><span className="preview-stat-icon violet"><BookOpen size={12} /></span><strong>8</strong><small>Notes</small></div>
-                    <div><span className="preview-stat-icon green"><CircleHelp size={12} /></span><strong>5</strong><small>Questions</small></div>
-                  </div>
-                  <div className="preview-grid">
-                    <div className="preview-card">
-                      <p className="preview-card-label">Recent activity</p>
-                      <div className="preview-activity">
-                        <span className="preview-dot violet" />
-                        <div><strong>Data Structures — Unit 3</strong><small>Study note uploaded · 2h ago</small></div>
-                      </div>
-                      <div className="preview-activity">
-                        <span className="preview-dot blue" />
-                        <div><strong>How should I approach DBMS?</strong><small>Question · 5h ago</small></div>
-                      </div>
-                      <div className="preview-activity">
-                        <span className="preview-dot green" />
-                        <div><strong>Summer internship applications</strong><small>Opportunity · 1d ago</small></div>
-                      </div>
-                    </div>
-                    <div className="preview-card preview-opportunity">
-                      <span className="preview-tag">Featured</span>
-                      <p className="preview-card-label">Opportunity</p>
-                      <strong>Smart India Hackathon</strong>
-                      <small>Applications close in 12 days</small>
-                      <span className="preview-apply">View details <ArrowRight size={10} /></span>
-                    </div>
+                  <div className="board-entry">
+                    <span className="board-icon"><BriefcaseBusiness size={18} /></span>
+                    <div><strong>Smart India Hackathon</strong><small>Opportunity</small></div>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="floating-card floating-card-one">
-              <span className="floating-icon green"><FileText size={15} /></span>
-              <div><strong>Note shared</strong><small>Operating Systems · just now</small></div>
-            </div>
-            <div className="floating-card floating-card-two">
-              <span className="floating-icon blue"><UsersRound size={15} /></span>
-              <div><strong>New answer</strong><small>From a CSE student</small></div>
-            </div>
           </div>
         </section>
 
-        <section className="landing-strip" aria-label="Platform summary">
-          <div><strong>7</strong><span>Connected modules</span></div>
-          <div><strong>1</strong><span>University community</span></div>
-          <div><strong>24/7</strong><span>Access to resources</span></div>
-          <div><strong>100%</strong><span>Verified accounts</span></div>
+        <section className="landing-strip" aria-label="Campus resources">
+          <div><strong>Study notes</strong><span>Resources by subject</span></div>
+          <div><strong>Discussions</strong><span>Updates from students</span></div>
+          <div><strong>Faculty</strong><span>Department directory</span></div>
+          <div><strong>Opportunities</strong><span>Internships and events</span></div>
         </section>
 
         <section className="landing-section features-section" id="features">
           <div className="section-heading">
             <p className="eyebrow">Everything in one place</p>
-            <h2>Built around the way students actually work.</h2>
+            <h2>Find your way around UniConnect</h2>
             <p>
-              No more scattered group chats, missing files or outdated links. UniConnect keeps
-              the academic essentials organised and easy to find.
+              Browse notes by subject, join discussions and keep track of campus opportunities.
             </p>
           </div>
           <div className="features-grid">
@@ -261,10 +213,9 @@ export default function LandingPage() {
         <section className="landing-section how-section">
           <div className="how-copy">
             <p className="eyebrow">A simpler campus experience</p>
-            <h2>From finding notes to finding your next opportunity.</h2>
+            <h2>Getting started</h2>
             <p>
-              UniConnect is designed as a calm, focused workspace. Every module is connected
-              to the same verified student identity, so information stays useful and relevant.
+              Use your university account to access resources and contribute to the student community.
             </p>
             <div className="how-points">
               <div><CheckCircle2 size={18} /><span>One account for every academic module</span></div>
@@ -290,7 +241,7 @@ export default function LandingPage() {
             <div className="about-copy">
               <span className="about-icon"><GraduationCap size={24} /></span>
               <p className="eyebrow">About UniConnect</p>
-              <h2>One platform. A more connected university.</h2>
+              <h2>A shared space for Kalasalingam students</h2>
               <p>
                 Students currently rely on multiple messaging groups and disconnected websites
                 to find academic information. UniConnect brings those essentials together for
@@ -309,7 +260,7 @@ export default function LandingPage() {
             <div className="about-aside">
               <div className="about-quote">
                 <Search size={20} />
-                <p>“Find the resource, ask the question, discover the opportunity.”</p>
+                <p>Notes, questions and opportunities</p>
               </div>
               <div className="about-metric">
                 <span><CalendarDays size={18} /></span>
@@ -317,7 +268,7 @@ export default function LandingPage() {
               </div>
               <div className="about-metric">
                 <span><ShieldCheck size={18} /></span>
-                <div><strong>Secure by design</strong><small>JWT authentication and role-based access</small></div>
+                <div><strong>Account access</strong><small>University email and role-based access</small></div>
               </div>
             </div>
           </div>
@@ -326,7 +277,7 @@ export default function LandingPage() {
         <section className="landing-cta">
           <div>
             <p className="eyebrow">Ready when you are</p>
-            <h2>Make your university experience more connected.</h2>
+            <h2>Join the student community</h2>
             <p>Create your account with your @klu.ac.in email and get started.</p>
           </div>
           <Link to={user ? '/dashboard' : '/register'} className="btn btn-light btn-lg">
@@ -339,7 +290,7 @@ export default function LandingPage() {
         <div className="footer-main">
           <div className="footer-brand">
             <Logo light />
-            <p>Your University. One Connected Platform.</p>
+            <p>The Kalasalingam student community</p>
             <span>Kalasalingam Academy of Research and Education</span>
           </div>
           <div className="footer-links">

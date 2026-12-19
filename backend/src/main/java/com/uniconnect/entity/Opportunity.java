@@ -38,6 +38,7 @@ public class Opportunity {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
     @Column(nullable = false, length = 30)
     private OpportunityCategory category;
 

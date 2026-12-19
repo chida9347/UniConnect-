@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -43,6 +45,13 @@ public class AdminController {
             @RequestParam(defaultValue = "50") int size
     ) {
         return ResponseEntity.ok(adminUserService.list(search, role, page, size));
+    }
+
+    public record ApprovalRequest(@jakarta.validation.constraints.NotNull Boolean approved) {}
+
+    @PutMapping("/users/{id}/approval")
+    public ResponseEntity<UserResponse> approval(@PathVariable Long id, @jakarta.validation.Valid @RequestBody ApprovalRequest request) {
+        return ResponseEntity.ok(adminUserService.setApproval(id, request.approved()));
     }
 
     @DeleteMapping("/posts/{id}")

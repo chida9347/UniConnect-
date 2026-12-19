@@ -46,6 +46,7 @@ public final class Mappers {
                 user.getDepartment(),
                 user.getAcademicYear(),
                 user.getRole(),
+                user.isApproved(),
                 user.getCreatedAt()
         );
     }

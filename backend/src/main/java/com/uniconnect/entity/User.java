@@ -49,8 +49,15 @@ public class User {
     private String academicYear;
 
     @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
     private Role role = Role.STUDENT;
+
+    @Column(name = "approved", nullable = false, columnDefinition = "boolean default false")
+    private boolean approved;
+
+    public boolean isApproved() { return approved; }
+    public void setApproved(boolean approved) { this.approved = approved; }
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

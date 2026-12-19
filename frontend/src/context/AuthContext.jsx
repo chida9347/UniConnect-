@@ -27,11 +27,19 @@ export function AuthProvider({ children }) {
   });
   const [user, setUser] = useState(null);
   const [initializing, setInitializing] = useState(true);
+  const [restoreError, setRestoreError] = useState(false);
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
+  const retryRestore = useCallback(() => {
+    setRestoreError(false);
+    setInitializing(true);
+    setRestoreAttempt((attempt) => attempt + 1);
+  }, []);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
+    setRestoreError(false);
   }, []);
 
   useEffect(() => {
@@ -44,8 +52,11 @@ export function AuthProvider({ children }) {
       try {
         const profile = await authService.me();
         if (active) setUser(profile);
-      } catch {
-        if (active) clearSession();
+      } catch (error) {
+        if (active) {
+          if (error?.response?.status === 401) clearSession();
+          else setRestoreError(true);
+        }
       } finally {
         if (active) setInitializing(false);
       }
@@ -54,7 +65,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [token, clearSession]);
+  }, [token, clearSession, restoreAttempt]);
 
   useEffect(() => {
     const onUnauthorized = () => clearSession();
@@ -80,8 +91,8 @@ export function AuthProvider({ children }) {
   const register = useCallback(
     async (payload) => {
       const response = await authService.register(payload);
-      applyAuth(response);
-      return response.user;
+      if (response.token) applyAuth(response);
+      return response;
     },
     [applyAuth]
   );
@@ -102,6 +113,8 @@ export function AuthProvider({ children }) {
       user,
       token,
       initializing,
+      restoreError,
+      retryRestore,
       isAuthenticated: Boolean(user),
       isAdmin: user?.role === 'ADMIN',
       login,
@@ -109,7 +122,7 @@ export function AuthProvider({ children }) {
       logout,
       updateUser,
     }),
-    [user, token, initializing, login, register, logout, updateUser]
+    [user, token, initializing, restoreError, retryRestore, login, register, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -70,6 +70,7 @@ public class AdminBootstrap implements ApplicationRunner {
         admin.setDepartment(department.trim());
         admin.setAcademicYear("Administration");
         admin.setRole(Role.ADMIN);
+        admin.setApproved(true);
         userRepository.save(admin);
         log.info("Administrator account created for {}", normalizedEmail);
     }

@@ -15,16 +15,23 @@ public class UserPrincipal implements UserDetails {
     private final String email;
     private final String passwordHash;
     private final Role role;
+    private final boolean enabled;
 
-    public UserPrincipal(Long id, String email, String passwordHash, Role role) {
+    public UserPrincipal(Long id, String email, String passwordHash, Role role, boolean enabled) {
         this.id = id;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
+        this.enabled = enabled;
     }
 
     public static UserPrincipal from(User user) {
-        return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), user.getRole());
+        return from(user, false);
+    }
+
+    public static UserPrincipal from(User user, boolean allowUnapproved) {
+        return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), user.getRole(),
+                allowUnapproved || user.isApproved() || user.getRole() == Role.ADMIN);
     }
 
     public Long getId() {
@@ -67,6 +74,6 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return enabled;
     }
 }

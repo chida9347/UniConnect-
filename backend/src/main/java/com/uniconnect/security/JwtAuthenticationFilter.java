@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -42,20 +43,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 String email = jwtService.extractEmail(token);
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-                if (jwtService.isValid(token, userDetails.getUsername())) {
+                if (userDetails.isEnabled() && jwtService.isValid(token, userDetails.getUsername(), ((UserPrincipal) userDetails).getId())) {
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     userDetails, null, userDetails.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
-            } catch (JwtException | IllegalArgumentException exception) {
+            } catch (JwtException | IllegalArgumentException | UsernameNotFoundException exception) {
                 // Invalid or expired tokens are intentionally ignored here.
                 // Protected endpoints will return a JSON 401 through the authentication entry point.
                 log.debug("Rejected JWT: {}", exception.getMessage());
                 SecurityContextHolder.clearContext();
             } catch (Exception exception) {
-                log.debug("Unable to authenticate JWT: {}", exception.getMessage());
+                log.warn("Authentication service temporarily unavailable");
                 SecurityContextHolder.clearContext();
+                response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                response.setHeader("Retry-After", "2");
+                response.setHeader("Cache-Control", "no-store");
+                response.setContentType("application/json");
+                response.getWriter().write("{\"message\":\"Authentication service temporarily unavailable.\"}");
+                return;
             }
         }
 

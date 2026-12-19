@@ -34,6 +34,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState(INITIAL);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
+  const [pending, setPending] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -96,12 +97,17 @@ export default function RegisterPage() {
     setLoading(true);
     setServerError('');
     try {
-      await register({
+      const result = await register({
         ...form,
         fullName: form.fullName.trim(),
         universityId: form.universityId.trim(),
         email: form.email.trim().toLowerCase(),
       });
+      if (!result.token) {
+        setPending(true);
+        setForm(INITIAL);
+        return;
+      }
       navigate('/dashboard', { replace: true });
     } catch (error) {
       const fieldErrors = getFieldErrors(error);
@@ -111,6 +117,13 @@ export default function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (pending) return (
+    <AuthShell title="Account created" subtitle="An administrator must verify your university identity before you can sign in."
+      footer={<Link to="/login">Return to sign in</Link>}>
+      <p>Contact your university administrator to request approval.</p>
+    </AuthShell>
+  );
 
   return (
     <AuthShell

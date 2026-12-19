@@ -3,6 +3,8 @@ package com.uniconnect.service;
 import com.uniconnect.dto.PageResponse;
 import com.uniconnect.dto.UserResponse;
 import com.uniconnect.entity.Role;
+import com.uniconnect.exception.BadRequestException;
+import com.uniconnect.exception.NotFoundException;
 import com.uniconnect.repository.UserRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -16,6 +18,17 @@ public class AdminUserService {
 
     public AdminUserService(UserRepository userRepository) {
         this.userRepository = userRepository;
+    }
+
+    @Transactional
+    public UserResponse setApproval(Long id, boolean approved) {
+        var user = userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Account not found"));
+        if (user.getRole() != Role.STUDENT) {
+            throw new BadRequestException("Only student accounts can be approved or suspended");
+        }
+        user.setApproved(approved);
+        return Mappers.toUser(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
